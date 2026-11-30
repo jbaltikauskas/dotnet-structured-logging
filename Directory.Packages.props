@@ -1,0 +1,49 @@
+<Project>
+  <PropertyGroup>
+    <!-- Require PackageReference versions to come from the PackageVersion items in this repository-level file. -->
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+    <!-- Promote centrally pinned transitive dependencies when needed and reject incompatible version downgrades. -->
+    <CentralPackageTransitivePinningEnabled>true</CentralPackageTransitivePinningEnabled>
+    <!-- Allow floating ranges such as 1.*: resolves to the newest 1.x release and never moves to 2.0. -->
+    <CentralPackageFloatingVersionsEnabled>true</CentralPackageFloatingVersionsEnabled>
+  </PropertyGroup>
+
+  <!-- Microsoft.Extensions.* (hosting, configuration, DI, logging) -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.DependencyInjection.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Logging.Console" Version="11.0.0" />
+    <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="11.0.0" />
+  </ItemGroup>
+
+  <!-- Azure Functions isolated worker -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Azure.Functions.Worker" Version="2.52.0" />
+    <PackageVersion Include="Microsoft.Azure.Functions.Worker.Extensions.Http" Version="3.3.0" />
+    <PackageVersion Include="Microsoft.Azure.Functions.Worker.OpenTelemetry" Version="1.2.0" />
+  </ItemGroup>
+
+  <!-- OpenTelemetry exporters -->
+  <ItemGroup>
+    <PackageVersion Include="Azure.Monitor.OpenTelemetry.Exporter" Version="1.10.0" />
+    <PackageVersion Include="OpenTelemetry.Exporter.Console" Version="1.21.0" />
+  </ItemGroup>
+
+  <!-- Testing -->
+  <ItemGroup>
+    <PackageVersion Include="Microsoft.Extensions.Diagnostics.Testing" Version="11.0.1" />
+    <PackageVersion Include="TUnit" Version="1.*" />
+    <PackageVersion Include="TUnit.Assertions" Version="1.*" />
+    <PackageVersion Include="TUnit.Mocks" Version="1.*" />
+    <PackageVersion Include="TUnit.Mocks.Http" Version="1.*" />
+    <PackageVersion Include="TUnit.Mocks.Logging" Version="1.*" />
+    <PackageVersion Include="Verify" Version="[32.0.0]" />
+    <PackageVersion Include="Verify.TUnit" Version="[32.0.0]" />
+  </ItemGroup>
+</Project>

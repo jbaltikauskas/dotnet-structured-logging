@@ -1,0 +1,138 @@
+<Project ToolsVersion="Current" TreatAsLocalProperty="VSTSBuildType" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+
+  <!--
+	============================================================
+  Directory.AssemblyVersion.props
+  ============================================================
+  PURPOSE
+    Centralizes assembly and file version metadata for all projects
+    in the solution. Imported from Directory.Build.props to ensure
+    consistent versioning across every build output.
+
+  VERSIONING SCHEME
+    The version segments are derived from the UTC build timestamp
+    unless explicitly overridden by the caller (e.g., the CI pipeline).
+    AssemblyMajorVersion, AssemblyMinorVersion, and DateTimeUtcNow are
+    defined in Directory.Build.props.
+
+    Segment               Property                       Default value (local build)
+    ─────────────────     ──────────────────────────     ───────────────────────────
+    Major                 AssemblyMajorVersion           1
+    Minor                 AssemblyMinorVersion           1
+    Build                 AssemblyBuildVersion           Year + month          (yyMM)
+    Revision              AssemblyRevisionVersion        Day + hour            (ddHH)
+    Info build            InformationalVersionBuild      Year + month + day    (yyMMdd)
+    Info revision         InformationalVersionRevision   Hour + minute + sec   (HHmmss)
+
+    Build and Revision must stay at or below 65535 (Win32 version-part limit).
+
+    Three distinct version strings are produced:
+
+    AssemblyVersion        Major.Minor.0.0
+      - Kept intentionally stable (no build/revision) so that strong-named
+        assembly binding does not require redirect entries when patch builds
+        are deployed.
+
+    FileVersion            Major.Minor.Build.Revision
+      - Full four-part version visible in Windows Explorer == File Properties.
+        Encodes the build month, day, and hour for support and diagnostics.
+
+    InformationalVersion   Major.Minor.InfoBuild.InfoRevision + machine name
+      - Human-readable string returned by FileVersionInfo and shown in
+        diagnostic output. Encodes the exact build second and appends the
+        build machine name for traceability.
+
+  OVERRIDING FROM THE CI PIPELINE (Azure DevOps / GitHub Actions)
+    Set any of the following MSBuild properties before the build to
+    replace the date-derived defaults:
+
+      /p:AssemblyMajorVersion=2
+      /p:AssemblyMinorVersion=1
+      /p:AssemblyBuildVersion=2603
+      /p:AssemblyRevisionVersion=2914
+      /p:InformationalVersionBuild=260329
+      /p:InformationalVersionRevision=140152
+      /p:VSTSBuildType=Release          (or PreRelease / Internal / Develop)
+
+  BUILD TYPE (VSTSBuildType)
+    Release and PreRelease are honoured only when IsCiBuild is true;
+    on local builds they are discarded and the defaults below apply.
+    Determined by the MSBuild Configuration property when not supplied:
+      Configuration = Release  →  VSTSBuildType defaults to "Internal"
+      Configuration = Debug    →  VSTSBuildType defaults to "Develop"
+      Any other configuration  →  VSTSBuildType defaults to "Internal"
+    The value is embedded as AssemblyMetadata so it is queryable at runtime.
+
+  ASSEMBLY METADATA EMBEDDED
+    Key                    Value
+    ─────────────────────  ───────────────────────────────────────────
+    VSTS.Build.Date        UTC timestamp of the build  (yyyy-MM-dd HH:mm:ss)
+    VSTS.Build.Machine     Name of the machine that produced the binary
+    VSTS.Build.Type        Release | PreRelease | Internal | Develop
+
+  NOTES
+    - ToolsVersion="Current" requires MSBuild 15.0+ (Visual Studio 2017+).
+    - The Condition="'$(Property)' == ''" guards on every version property
+      ensure CI-supplied values always take precedence over the defaults.
+    - Do NOT hardcode version numbers in individual .csproj files; let this
+      file be the single source of truth.
+  ============================================================
+	-->
+
+  <!--
+    Default version segments for all projects.
+    Project files or the build pipeline can override any value via /p:<Property>=<value>.
+  -->
+  <PropertyGroup>
+    <!-- Year + month (yyMM); stays within the 65535 version-part limit. -->
+    <AssemblyBuildVersion Condition="'$(AssemblyBuildVersion)' == ''">$([System.DateTime]::UtcNow.ToString("yyMM"))</AssemblyBuildVersion>
+
+    <!-- Day + hour (ddHH); stays within the 65535 version-part limit. -->
+    <AssemblyRevisionVersion Condition="'$(AssemblyRevisionVersion)' == ''">$([System.DateTime]::UtcNow.ToString("ddHH"))</AssemblyRevisionVersion>
+
+    <!-- Fixed assembly build component; kept stable for assembly binding. -->
+    <AssemblyVersionBuild Condition="'$(AssemblyVersionBuild)' == ''">0</AssemblyVersionBuild>
+
+    <!-- Fixed assembly revision component; kept stable for assembly binding. -->
+    <AssemblyVersionRevision Condition="'$(AssemblyVersionRevision)' == ''">0</AssemblyVersionRevision>
+
+    <!-- Stable for assembly binding. -->
+    <AssemblyVersion>$(AssemblyMajorVersion).$(AssemblyMinorVersion).$(AssemblyVersionBuild).$(AssemblyVersionRevision)</AssemblyVersion>
+
+    <!-- Build number in file version (visible in file properties). -->
+    <FileVersion>$(AssemblyMajorVersion).$(AssemblyMinorVersion).$(AssemblyBuildVersion).$(AssemblyRevisionVersion)</FileVersion>
+
+    <!-- Year + month + day (yyMMdd); free-form string, so no 65535 limit applies. -->
+    <InformationalVersionBuild Condition="'$(InformationalVersionBuild)' == ''">$([System.DateTime]::UtcNow.ToString("yyMMdd"))</InformationalVersionBuild>
+
+    <!-- Hour + minute + second (HHmmss); free-form string, so no 65535 limit applies. -->
+    <InformationalVersionRevision Condition="'$(InformationalVersionRevision)' == ''">$([System.DateTime]::UtcNow.ToString("HHmmss"))</InformationalVersionRevision>
+
+    <!-- Shared numeric portion for local and CI informational versions. -->
+    <InformationalVersionCore>$(AssemblyMajorVersion).$(AssemblyMinorVersion).$(InformationalVersionBuild).$(InformationalVersionRevision)</InformationalVersionCore>
+
+    <!-- Full info shown in diagnostics and version queries. -->
+    <InformationalVersion Condition="'$(IsCiBuild)' == 'false'">$(InformationalVersionCore) -- $(computername)</InformationalVersion>
+
+    <!-- Full info shown in diagnostics and version queries. -->
+    <InformationalVersion Condition="'$(IsCiBuild)' == 'true'">$(InformationalVersionCore) -- $(computername) -- $(SourceRevisionId)</InformationalVersion>
+  </PropertyGroup>
+
+  <!-- Build timestamp and machine name embedded as assembly metadata. -->
+  <ItemGroup>
+    <AssemblyMetadata Include="VSTS.Build.Date" Value="$(DateTimeUtcNow)" />
+    <AssemblyMetadata Include="VSTS.Build.Machine" Value="$(computername)" />
+  </ItemGroup>
+
+  <!-- Default the build type from the configuration when the pipeline did not supply one. -->
+  <PropertyGroup>
+    <VSTSBuildType Condition=" '$(VSTSBuildType)' == '' AND '$(Configuration)' == 'Debug' ">Development</VSTSBuildType>
+    <VSTSBuildType Condition=" '$(VSTSBuildType)' == '' AND '$(Configuration)' == 'Release' ">Production</VSTSBuildType>
+  </PropertyGroup>
+
+  <!-- Build types set by VSTS build pipeline: Release, or Develop, or CI -->
+  <ItemGroup Condition=" '$(VSTSBuildType)' != '' ">
+    <AssemblyMetadata Include="VSTS.Build.Type" Value="$(VSTSBuildType)" />
+  </ItemGroup>
+
+</Project>

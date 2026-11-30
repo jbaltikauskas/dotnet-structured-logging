@@ -1,0 +1,13 @@
+{
+  "sdk": {
+    "version": "10.0.404",
+    "rollForward": "latestPatch",
+    "errorMessage": "This repo requires .NET SDK 10.0.404 or a later 10.0.4xx patch. Install it from https://dotnet.microsoft.com/download/dotnet/10.0"
+  },
+  "test": {
+    "runner": "Microsoft.Testing.Platform"
+  },
+  "msbuild-sdks": {
+    "Azure.Functions.Sdk": "1.1.0"
+  }
+}

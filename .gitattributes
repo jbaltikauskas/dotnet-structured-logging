@@ -1,0 +1,32 @@
+# Set the default behavior, in case people don't have core.autocrlf set.
+core.eol crlf
+* text=auto
+
+# Explicitly declare text files you want to always be normalized and converted
+# to native line endings on checkout.
+*.cs text
+*.ps1 text
+*.cmd text
+
+*.doc  diff=astextplain
+*.DOC	diff=astextplain
+*.docx	diff=astextplain
+*.DOCX	diff=astextplain
+*.dot	diff=astextplain
+*.DOT	diff=astextplain
+*.pdf	diff=astextplain
+*.PDF	diff=astextplain
+*.rtf	diff=astextplain
+*.RTF	diff=astextplain
+
+*.jpg  	binary
+*.png 	binary
+*.gif 	binary
+
+*.cs diff=csharp 
+
+*.csproj merge=union 
+*.fsproj merge=union 
+*.dbproj merge=union 
+*.sln merge=union
+*.slnx merge=union

@@ -1,0 +1,17 @@
+<Project>
+  <!-- Workaround for AZFW0108: ensure the Azure Functions extension project is generated for referenced projects after solution restore. -->
+  <Target Name="_RecursiveGenerateFunctionsExtensionProject"
+          AfterTargets="Restore">
+
+    <MSBuild Projects="@(ProjectReference)"
+             Targets="_RecursiveGenerateFunctionsExtensionProject"
+             SkipNonexistentProjects="true"
+             SkipNonexistentTargets="true" />
+
+    <MSBuild Projects="@(ProjectReference)"
+             Targets="GenerateFunctionsExtensionProject"
+             SkipNonexistentProjects="true"
+             SkipNonexistentTargets="true" />
+
+  </Target>
+</Project>

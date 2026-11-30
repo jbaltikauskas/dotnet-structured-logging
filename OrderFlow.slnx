@@ -1,0 +1,34 @@
+<Solution>
+  <Folder Name="/build/">
+    <File Path=".editorconfig" />
+    <File Path="Directory.AssemblyVersion.props" />
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="Directory.Solution.targets" />
+    <File Path="global.json" />
+  </Folder>
+  <Folder Name="/docs/">
+    <File Path="docs/01-fundamentals.md" />
+    <File Path="docs/02-getting-started.md" />
+    <File Path="docs/03-loggermessage-reference.md" />
+    <File Path="docs/04-event-ids-and-naming.md" />
+    <File Path="docs/05-architecture-and-walkthrough.md" />
+    <File Path="docs/06-structured-logging-and-scopes.md" />
+    <File Path="docs/07-configuration-filtering-sampling.md" />
+    <File Path="docs/08-observability-and-audit.md" />
+    <File Path="docs/09-enterprise-guidelines.md" />
+    <File Path="docs/10-testing-log-output.md" />
+    <File Path="docs/11-azure-functions-and-new-relic.md" />
+    <File Path="docs/12-troubleshooting-and-faq.md" />
+    <File Path="docs/13-references.md" />
+    <File Path="docs/README.md" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/OrderFlow.Functions/OrderFlow.Functions.csproj" />
+    <Project Path="src/OrderFlow/OrderFlow.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/OrderFlow.Functions.Tests/OrderFlow.Functions.Tests.csproj" />
+    <Project Path="tests/OrderFlow.Tests/OrderFlow.Tests.csproj" />
+  </Folder>
+</Solution>

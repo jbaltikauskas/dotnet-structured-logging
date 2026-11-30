@@ -1,0 +1,283 @@
+<Project>
+
+  <!--
+    ============================================================
+    Section: Repository-Wide Build Defaults
+    Defines shared compiler, analyzer, platform, output, and restore settings.
+    ============================================================
+  -->
+  <PropertyGroup>
+    <!-- Always resolve central package versions from the repository root. -->
+    <DirectoryPackagesPropsPath Condition="'$(DirectoryPackagesPropsPath)' == ''">$(MSBuildThisFileDirectory)Directory.Packages.props</DirectoryPackagesPropsPath>
+
+    <!-- Set a fallback solution root when builds are invoked without an explicit SolutionDir. -->
+    <SolutionDir Condition="'$(SolutionDir)' == ''">$(MSBuildThisFileDirectory)</SolutionDir>
+
+    <!-- Enable Microsoft Testing Platform support before NuGet test targets are imported. -->
+    <TestingPlatformDotnetTestSupport>true</TestingPlatformDotnetTestSupport>
+
+    <!-- Capture a single UTC build timestamp for VSTS.Build.Date assembly metadata. -->
+    <DateTimeUtcNow Condition="'$(DateTimeUtcNow)' == ''">$([System.DateTime]::UtcNow.ToString("yyyy-MM-dd HH:mm:ss"))</DateTimeUtcNow>
+
+    <!-- Default the major version segment; CI can override with /p:AssemblyMajorVersion. -->
+    <AssemblyMajorVersion Condition="'$(AssemblyMajorVersion)' == ''">1</AssemblyMajorVersion>
+
+    <!-- Default the minor version segment; CI can override with /p:AssemblyMinorVersion. -->
+    <AssemblyMinorVersion Condition="'$(AssemblyMinorVersion)' == ''">1</AssemblyMinorVersion>
+
+    <!-- Keep fast inner-loop optimizations opt-in for local builds. -->
+    <FastInnerLoopBuild Condition="'$(FastInnerLoopBuild)' == ''">true</FastInnerLoopBuild>
+
+    <!-- Detect CI builds from standard CI or Azure DevOps environment variables. -->
+    <IsCiBuild Condition="'$(CI)' == 'true' Or '$(TF_BUILD)' == 'true'">true</IsCiBuild>
+
+    <!-- Default CI detection to false when no CI indicator is present. -->
+    <IsCiBuild Condition="'$(IsCiBuild)' == ''">false</IsCiBuild>
+
+    <!-- Set a repository-wide default target framework. -->
+    <TargetFramework>net10.0</TargetFramework>
+
+    <!-- Enable implicit global using directives. -->
+    <ImplicitUsings>enable</ImplicitUsings>
+
+    <!-- Enable nullable reference type analysis. -->
+    <Nullable>enable</Nullable>
+
+    <!-- Use the latest available C# language version. -->
+    <LangVersion>latest</LangVersion>
+
+    <!-- Emit portable PDB symbols for cross-environment debugging. -->
+    <DebugType>portable</DebugType>
+
+    <!-- Turn on built-in .NET analyzers. -->
+    <EnableNETAnalyzers>true</EnableNETAnalyzers>
+
+    <!-- Use the latest analyzer rule set level. -->
+    <AnalysisLevel>latest</AnalysisLevel>
+
+    <!-- Enforce code-style diagnostics during build. -->
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+
+    <!-- Fail the build on any warning. -->
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+
+    <!-- Write build output into a shared bin folder pattern. -->
+    <OutputPath>bin\</OutputPath>
+
+    <!-- Limit satellite resource generation to English resources. -->
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+
+    <!-- Enable NuGet vulnerability auditing during restore -->
+    <NuGetAudit>true</NuGetAudit>
+
+    <!-- Audit all direct and transitive NuGet dependencies. -->
+    <NuGetAuditMode>all</NuGetAuditMode>
+
+    <!-- Report vulnerabilities at this severity or higher -->
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+
+    <!-- Use Visual Studio build acceleration where available. -->
+    <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+
+    <!-- Keep a stable output folder name by omitting TargetFramework from output paths. -->
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+
+    <!-- Separate outputs by runtime identifier when runtime-specific builds are used. -->
+    <AppendRuntimeIdentifierToOutputPath>true</AppendRuntimeIdentifierToOutputPath>
+
+    <!-- Avoid copying reference assemblies into the main output directory. -->
+    <ProduceReferenceAssemblyInOutDir>false</ProduceReferenceAssemblyInOutDir>
+
+    <!-- Limit copied reference-related companion files to PDB symbols only. -->
+    <AllowedReferenceRelatedFileExtensions>.pdb</AllowedReferenceRelatedFileExtensions>
+
+    <!-- Copy NuGet lock-file runtime assets for non-library projects. -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+
+    <!-- Disable lock-file asset copying for shared library projects. Speedup: Do not copy any
+        libs to output folder -->
+    <CopyLocalLockFileAssemblies Condition="$([System.String]::Copy('$(MSBuildProjectName)').StartsWith('Nexus.Us.Libraries.'))">false</CopyLocalLockFileAssemblies>
+
+    <!-- Set the package author. -->
+    <Authors>Contoso USA</Authors>
+
+    <!-- Set the package company. -->
+    <Company>Contoso USA</Company>
+
+    <!-- Set package copyright using the current year. -->
+    <Copyright>Copyright ©$(Company) $([System.DateTime]::Now.Year)</Copyright>
+
+    <!-- Prevent all projects from being packed as distributable packages. -->
+    <IsPackable>false</IsPackable>
+
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+
+  <!--
+    ============================================================
+    Section: Test Project Configuration
+    Applies test-specific packaging, publishing, results, and test-platform settings.
+    ============================================================
+  -->
+  <PropertyGroup Condition="'$(IsTestProject)' == 'true'">
+
+    <!-- Prevent test projects from being published as deployable outputs. -->
+    <IsPublishable>false</IsPublishable>
+
+    <!-- Prevent all projects from being packed as distributable packages. -->
+    <IsPackable>false</IsPackable>
+
+    <!-- Place test results in a predictable repository-level location. -->
+    <TestResultsDirectory>$(SolutionDir)artifacts/TestResults</TestResultsDirectory>
+
+    <!-- Preserve generated test infrastructure during CI builds. -->
+    <CaptureGeneratedCode Condition="'$(IsCiBuild)' == 'true'">true</CaptureGeneratedCode>
+  </PropertyGroup>
+
+  <!--
+    ============================================================
+    Section: Generated Code Capture
+    Configures compiler-generated source output when capture is enabled.
+    ============================================================
+  -->
+  <PropertyGroup Condition="'$(CaptureGeneratedCode)' == 'true'">
+    <!-- Emit compiler-generated source files to disk when capture is enabled. -->
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+
+    <!-- Separate generated files by project and framework to avoid collisions. -->
+    <CompilerGeneratedFilesOutputPath>$(BaseIntermediateOutputPath)generated/$(MSBuildProjectName)/$(TargetFramework)</CompilerGeneratedFilesOutputPath>
+  </PropertyGroup>
+
+  <!--
+    ============================================================
+    Section: Local Fast Inner-Loop Build
+    Disables expensive metadata and analyzer work for local fast builds.
+    ============================================================
+  -->
+  <PropertyGroup
+      Condition="'$(FastInnerLoopBuild)' == 'true' And '$(IsCiBuild)' != 'true'">
+
+    <!-- Skip SCM metadata queries in local fast inner-loop mode. -->
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+
+    <!-- Omit repository URL metadata for local fast builds. -->
+    <PublishRepositoryUrl>false</PublishRepositoryUrl>
+
+    <!-- Skip embedding untracked sources for local fast builds. -->
+    <EmbedUntrackedSources>false</EmbedUntrackedSources>
+
+    <!-- Skip source revision metadata for local fast builds. -->
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+
+    <!-- Disable generated-code capture for local fast builds. -->
+    <CaptureGeneratedCode>false</CaptureGeneratedCode>
+
+    <!-- Skip analyzer execution during build for faster local iteration. -->
+    <RunAnalyzersDuringBuild>false</RunAnalyzersDuringBuild>
+
+    <!-- Keep live analysis enabled in the IDE during local fast builds. -->
+    <RunAnalyzersDuringLiveAnalysis>true</RunAnalyzersDuringLiveAnalysis>
+  </PropertyGroup>
+
+  <!--
+    ============================================================
+    Section: Continuous Integration Build
+    Enables deterministic, validated, and fully analyzed CI builds.
+    ============================================================
+  -->
+  <PropertyGroup Condition="'$(IsCiBuild)' == 'true'">
+
+    <!-- Enforce deterministic output in CI. -->
+    <Deterministic>true</Deterministic>
+
+    <!-- Normalize source paths to support reproducible CI builds. -->
+    <DeterministicSourcePaths>true</DeterministicSourcePaths>
+
+    <!-- Keep SCM metadata queries enabled in CI. -->
+    <EnableSourceControlManagerQueries>true</EnableSourceControlManagerQueries>
+
+    <!-- Run analyzers during CI builds. -->
+    <RunAnalyzersDuringBuild>true</RunAnalyzersDuringBuild>
+
+    <!-- Capture generated code during CI builds. -->
+    <CaptureGeneratedCode>true</CaptureGeneratedCode>
+
+    <!-- Require restore to use the packages.lock.json file for continuous integration builds. -->
+    <RestoreLockedMode>true</RestoreLockedMode>
+  </PropertyGroup>
+
+  <!--
+    ============================================================
+    Section: Shared Compilation Settings
+    Applies repository-wide warning suppressions and compilation constants.
+    ============================================================
+  -->
+  <PropertyGroup>
+    <!-- Suppress IDE1006 naming-rule diagnostics; see
+        https://learn.microsoft.com/en-us/dotnet/fundamentals/code-analysis/style-rules/naming-rules. -->
+    <NoWarn>$(NoWarn);IDE1006;IDE0008</NoWarn>
+    <!-- Add shared compilation constants for Debug and Release builds. -->
+    <DefineConstants>$(DefineConstants);CONTRACTS_FULL</DefineConstants>
+  </PropertyGroup>
+
+  <!--
+    ============================================================
+    Section: Custom MSBuild Metadata for edge cases per project
+    Includes repository-scoped MSBuild targets and property files.
+    ============================================================
+  -->
+  <ItemGroup>
+    <!-- Include repository-scoped custom targets metadata files. -->
+    <None Include=".build\*.targets" />
+
+    <!-- Include repository-scoped custom property metadata files. -->
+    <None Include=".build\*.props" />
+  </ItemGroup>
+
+  <!--
+    ============================================================
+    Section: Shared Global Usings
+    Links common global using directives into all projects.
+    ============================================================
+  -->
+  <ItemGroup>
+    <!-- Link shared global using directives into all projects. -->
+    <Compile Include="$(MSBuildThisFileDirectory)src\GlobalUsings.System.cs"
+        Link="Properties\GlobalUsings.System.cs" />
+  </ItemGroup>
+
+  <!--
+    ============================================================
+    Section: Assembly Versioning
+    Imports shared assembly/file/informational version metadata.
+    ============================================================
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)Directory.AssemblyVersion.props"
+      Condition="Exists('$(MSBuildThisFileDirectory)Directory.AssemblyVersion.props')" />
+
+  <!--
+    ============================================================
+    Section: NuGet Settings
+    Imports shared NuGet package configuration.
+    ============================================================
+  -->
+  <Import Project="$(MSBuildThisFileDirectory)Directory.Nugets.props"
+      Condition="Exists('$(MSBuildThisFileDirectory)Directory.Nugets.props')" />
+
+  <!--
+    ============================================================
+    Section: Generated Code Capture and IDE Inclusion
+    ============================================================
+  -->
+  <PropertyGroup>
+    <EmitCompilerGeneratedFiles>true</EmitCompilerGeneratedFiles>
+    <CompilerGeneratedFilesOutputPath>Generated</CompilerGeneratedFilesOutputPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- Exclude the output of source generators from the compilation, show it in the IDE -->
+    <Compile Remove="$(CompilerGeneratedFilesOutputPath)**/*.cs" />
+    <None Include="$(CompilerGeneratedFilesOutputPath)**/*.cs" />
+  </ItemGroup>
+
+</Project>
